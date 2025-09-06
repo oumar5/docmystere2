@@ -37,36 +37,6 @@ export default function Home() {
     </Button>
   );
 
-  const renderStep = () => {
-    switch (step) {
-      case "mode":
-        return <ModeSelect setStep={setStep} />;
-      case "join-or-create":
-        return <JoinOrCreate setStep={setStep} />;
-      case "create":
-        return <CreateGameForm />;
-      case "join":
-        return <JoinGameForm />;
-      case "landing":
-      default:
-        return (
-          <div className="text-center">
-            <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl text-primary">
-              Bienvenue sur Diagnosis Decipher
-            </h1>
-            <p className="mx-auto mt-4 max-w-[700px] text-lg text-foreground/80 md:text-xl">
-              Le jeu de déduction médicale qui transforme vos révisions en un défi passionnant.
-            </p>
-            <div className="mt-8">
-              <Button size="lg" onClick={() => setStep("mode")}>
-                Jouer
-              </Button>
-            </div>
-          </div>
-        );
-    }
-  };
-
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4 relative">
        <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:72px_72px]"></div>
@@ -77,7 +47,35 @@ export default function Home() {
       {step !== "landing" && renderBackButton()}
 
       <div className="w-full max-w-2xl mt-16">
-        {renderStep()}
+        {(() => {
+          switch (step) {
+            case "mode":
+              return <ModeSelect setStep={setStep} />;
+            case "join-or-create":
+              return <JoinOrCreate setStep={setStep} />;
+            case "create":
+              return <CreateGameForm />;
+            case "join":
+              return <JoinGameForm />;
+            case "landing":
+            default:
+              return (
+                <div className="text-center">
+                  <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl text-primary">
+                    Bienvenue sur Diagnosis Decipher
+                  </h1>
+                  <p className="mx-auto mt-4 max-w-[700px] text-lg text-foreground/80 md:text-xl">
+                    Le jeu de déduction médicale qui transforme vos révisions en un défi passionnant.
+                  </p>
+                  <div className="mt-8">
+                    <Button size="lg" onClick={() => setStep("mode")}>
+                      Jouer
+                    </Button>
+                  </div>
+                </div>
+              );
+          }
+        })()}
       </div>
     </main>
   );
