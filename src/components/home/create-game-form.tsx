@@ -21,7 +21,7 @@ const formSchema = z.object({
   username: z.string().min(2, { message: 'Le pseudonyme doit faire au moins 2 caractères.' }).max(20),
   specialtyId: z.string({ required_error: 'Veuillez sélectionner une spécialité.' }),
   subSpecialtyId: z.string().optional(),
-  difficulty: z.enum(['1', '2', '3'], { required_error: 'Veuillez sélectionner une difficulté.' }),
+  difficulty: z.enum(['1', '2', '3'])
 });
 
 export function CreateGameForm() {
