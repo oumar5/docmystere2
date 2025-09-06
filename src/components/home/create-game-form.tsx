@@ -105,7 +105,7 @@ export function CreateGameForm() {
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Choisir une spécialité" />
-                      </SelectTrigger>
+                      </Trigger>
                     </FormControl>
                     <SelectContent>
                       {specialties.map(spec => (
