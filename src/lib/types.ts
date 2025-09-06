@@ -1,4 +1,5 @@
 import { Timestamp } from "firebase/firestore";
+import type { LucideIcon } from "lucide-react";
 
 export interface Player {
   playerId: string;
@@ -38,7 +39,6 @@ export interface Game {
 export interface Specialty {
   id: string;
   name: string;
-  icon: React.ComponentType<{ className?: string }>;
   subspecialties?: { id: string; name: string }[];
 }
 

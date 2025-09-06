@@ -27,7 +27,7 @@ const formSchema = z.object({
 export function CreateGameForm() {
   const router = useRouter();
   const { toast } = useToast();
-  const [selectedSpecialty, setSelectedSpecialty] = useState<Specialty | null>(null);
+  const [selectedSpecialty, setSelectedSpecialty] = useState<Omit<Specialty, 'icon'> | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
