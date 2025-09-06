@@ -1,26 +1,31 @@
+"use client";
+
+import { doc, getDoc } from "firebase/firestore";
+import useSWR from "swr";
+
+import { db } from "@/lib/firebase";
 import { GameSession } from "@/components/game/game-session";
 import type { Game } from "@/lib/types";
 
-// This is mock data. In a real app, you would fetch this from your database
-// based on the gameCode.
-const createMockGame = (gameCode: string): Game => ({
-  id: "game_123",
-  gameCode: gameCode.toUpperCase(),
-  status: "waiting",
-  settings: {
-    specialty: "Cardiologie",
-    difficulty: 2,
-  },
-  players: [
-    { id: "user_1", username: "DocSavant", isHost: true, status: "alive" },
-    { id: "user_2", username: "InterneStressé", isHost: false, status: "alive" },
-    { id: "user_3", username: "Mister Hyde", isHost: false, status: "alive" },
-  ],
-  hostId: "user_1",
-});
+const fetcher = async ([, gameCode]: [string, string]): Promise<Game | null> => {
+  const gameRef = doc(db, "games", gameCode);
+  const gameSnap = await getDoc(gameRef);
+
+  if (!gameSnap.exists()) {
+    return null;
+  }
+
+  return gameSnap.data() as Game;
+};
 
 export default function GamePage({ params }: { params: { gameCode: string } }) {
-  const gameData = createMockGame(params.gameCode);
+  const { data: gameData, error } = useSWR(
+    params.gameCode ? ["game", params.gameCode] : null,
+    fetcher
+  );
+
+  if (error) return <div>Erreur de chargement de la partie.</div>;
+  if (!gameData) return <div>Chargement de la partie...</div>;
 
   return <GameSession initialGame={gameData} />;
 }

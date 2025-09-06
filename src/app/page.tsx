@@ -62,7 +62,7 @@ export default function Home() {
               return (
                 <div className="text-center">
                   <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl text-primary">
-                    Bienvenue sur Diagnosis Decipher
+                    Bienvenue sur DocMystère
                   </h1>
                   <p className="mx-auto mt-4 max-w-[700px] text-lg text-foreground/80 md:text-xl">
                     Le jeu de déduction médicale qui transforme vos révisions en un défi passionnant.

@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Diagnosis Decipher',
-  description: 'A medical deduction game to make learning fun.',
+  title: 'DocMystère',
+  description: 'Le jeu de déduction médicale qui transforme vos révisions en un défi passionnant.',
 };
 
 export default function RootLayout({

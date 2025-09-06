@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from 'react';
-import { Copy, Share2, Users, Crown } from 'lucide-react';
+import { Share2, Users, Crown, Copy } from 'lucide-react';
 import type { Game, Player } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,7 +15,7 @@ interface LobbyProps {
 
 export function Lobby({ game, currentUser }: LobbyProps) {
   const { toast } = useToast();
-  const isHost = currentUser?.id === game.hostId;
+  const isHost = currentUser?.playerId === game.hostId;
 
   const copyCode = () => {
     navigator.clipboard.writeText(game.gameCode);
@@ -29,7 +28,7 @@ export function Lobby({ game, currentUser }: LobbyProps) {
   const shareGame = () => {
      if (navigator.share) {
       navigator.share({
-        title: 'Rejoignez ma partie de Diagnosis Decipher !',
+        title: 'Rejoignez ma partie de DocMystère !',
         text: `Rejoignez ma partie avec le code : ${game.gameCode}`,
         url: window.location.href,
       }).catch(console.error);
@@ -90,10 +89,10 @@ export function Lobby({ game, currentUser }: LobbyProps) {
           <ScrollArea className="h-64 pr-4">
             <ul className="space-y-3">
               {game.players.map((player) => (
-                <li key={player.id} className="flex items-center justify-between bg-secondary p-3 rounded-md">
+                <li key={player.playerId} className="flex items-center justify-between bg-secondary p-3 rounded-md">
                   <span className="font-medium text-secondary-foreground">
                     {player.username}
-                    {player.id === currentUser?.id && ' (Vous)'}
+                    {player.playerId === currentUser?.playerId && ' (Vous)'}
                   </span>
                   {player.isHost && <Crown className="h-5 w-5 text-yellow-500" />}
                 </li>

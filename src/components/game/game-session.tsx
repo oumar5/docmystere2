@@ -1,72 +1,56 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { doc } from "firebase/firestore";
+import { useDocumentData } from "react-firebase-hooks/firestore";
+import { db } from "@/lib/firebase";
 import type { Game, Player } from "@/lib/types";
 import { Lobby } from "./lobby";
 import { UsernamePrompt } from "./username-prompt";
 import { Logo } from "@/components/common/logo";
+import { joinGame } from "@/lib/actions";
 
 interface GameSessionProps {
   initialGame: Game;
 }
 
 export function GameSession({ initialGame }: GameSessionProps) {
-  const [game, setGame] = useState<Game>(initialGame);
+  const gameRef = doc(db, "games", initialGame.id);
+  const [game, loading, error] = useDocumentData(gameRef);
+
   const [currentUser, setCurrentUser] = useState<Player | null>(null);
 
   useEffect(() => {
-    // In a real app, this would be a real-time listener (e.g., Firestore onSnapshot).
-    // For now, we simulate a new player joining after 3 seconds.
-    const timer = setTimeout(() => {
-      setGame(prevGame => {
-        const newPlayer: Player = { id: `user_${Date.now()}`, username: "NouveauJoueur", isHost: false, status: "alive" };
-        if (prevGame.players.find(p => p.username === "NouveauJoueur")) {
-          return prevGame;
-        }
-        return {
-          ...prevGame,
-          players: [...prevGame.players, newPlayer],
-        };
-      });
-    }, 3000);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    // Check localStorage for an existing user session for this game.
-    const userData = localStorage.getItem(`user_${game.gameCode}`);
+    const userData = localStorage.getItem(`user_${initialGame.id}`);
     if (userData) {
       setCurrentUser(JSON.parse(userData));
     }
-  }, [game.gameCode]);
+  }, [initialGame.id]);
 
-  const handleSetUser = (username: string) => {
-    const newUser: Player = {
-        id: `user_${Date.now()}`,
-        username,
-        isHost: game.players.length === 0,
-        status: 'alive'
-    };
-    setCurrentUser(newUser);
-    setGame(prevGame => ({
-        ...prevGame,
-        players: [...prevGame.players, newUser]
-    }));
-    localStorage.setItem(`user_${game.gameCode}`, JSON.stringify(newUser));
+  const handleSetUser = async (username: string) => {
+    const newPlayer = await joinGame(initialGame.id, username);
+    if (newPlayer) {
+        setCurrentUser(newPlayer);
+        localStorage.setItem(`user_${initialGame.id}`, JSON.stringify(newPlayer));
+    }
+    // TODO: Handle error case
   };
 
 
   const renderGameStatus = () => {
+    if (loading) return <div>Chargement de la partie...</div>;
+    if (error) return <div>Erreur: {error.message}</div>
+    if (!game) return <div>Partie non trouvée.</div>;
+
     switch (game.status) {
       case "waiting":
-        return <Lobby game={game} currentUser={currentUser} />;
+        return <Lobby game={game as Game} currentUser={currentUser} />;
       case "in_progress":
         return <div>Le jeu a commencé ! (À implémenter)</div>;
       case "finished":
         return <div>Fin de la partie ! (À implémenter)</div>;
       default:
-        return <div>Chargement...</div>;
+        return <div>État de jeu inconnu.</div>;
     }
   };
   

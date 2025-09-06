@@ -4,6 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,11 +14,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
 const formSchema = z.object({
-  gameCode: z.string().min(4, { message: 'Le code doit faire au moins 4 caractères.' }).max(10),
+  gameCode: z.string().min(4, { message: 'Le code doit faire au moins 4 caractères.' }).max(10).trim(),
 });
 
 export function JoinGameForm() {
   const router = useRouter();
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -24,9 +29,33 @@ export function JoinGameForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log('Joining game with code:', values.gameCode);
-    router.push(`/game/${values.gameCode.toUpperCase()}`);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
+    const gameCode = values.gameCode.toUpperCase();
+    try {
+      const gameRef = doc(db, 'games', gameCode);
+      const gameSnap = await getDoc(gameRef);
+
+      if (!gameSnap.exists()) {
+        toast({
+          variant: 'destructive',
+          title: 'Partie non trouvée',
+          description: `Aucune partie trouvée avec le code ${gameCode}.`,
+        });
+        return;
+      }
+
+      router.push(`/game/${gameCode}`);
+    } catch (error) {
+      console.error(error);
+       toast({
+        variant: 'destructive',
+        title: 'Erreur',
+        description: "Impossible de vérifier le code de la partie. Veuillez réessayer.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -51,8 +80,8 @@ export function JoinGameForm() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full">
-              Rejoindre
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? 'Vérification...' : 'Rejoindre'}
             </Button>
           </form>
         </Form>

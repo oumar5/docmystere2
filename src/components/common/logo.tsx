@@ -6,7 +6,7 @@ export function Logo({ className }: { className?: string }) {
     <div className={cn("flex items-center gap-2 text-primary", className)}>
       <Stethoscope className="h-8 w-8" />
       <span className="text-2xl font-bold tracking-tight">
-        Diagnosis Decipher
+        DocMystère
       </span>
     </div>
   );

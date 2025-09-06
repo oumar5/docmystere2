@@ -7,50 +7,70 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { specialties } from '@/lib/data';
 import type { Specialty } from '@/lib/types';
+import { createGame } from '@/lib/actions';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   username: z.string().min(2, { message: 'Le pseudonyme doit faire au moins 2 caractères.' }).max(20),
-  specialty: z.string({ required_error: 'Veuillez sélectionner une spécialité.' }),
-  subSpecialty: z.string().optional(),
+  specialtyId: z.string({ required_error: 'Veuillez sélectionner une spécialité.' }),
+  subSpecialtyId: z.string().optional(),
   difficulty: z.enum(['1', '2', '3'], { required_error: 'Veuillez sélectionner une difficulté.' }),
 });
 
 export function CreateGameForm() {
   const router = useRouter();
+  const { toast } = useToast();
   const [selectedSpecialty, setSelectedSpecialty] = useState<Specialty | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       username: '',
+      difficulty: '2',
     },
   });
   
   const handleSpecialtyChange = (specialtyId: string) => {
-    form.setValue('specialty', specialtyId);
+    form.setValue('specialtyId', specialtyId);
     const spec = specialties.find(s => s.id === specialtyId) || null;
     setSelectedSpecialty(spec);
-    form.resetField('subSpecialty');
+    form.resetField('subSpecialtyId');
   };
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log('Creating game with values:', values);
-    // In a real app, this would call an API to create the game
-    // and return a game code.
-    const gameCode = 'DEMO1';
-    // Store username for the session
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(`user_${gameCode}`, JSON.stringify({ id: 'user_1', username: values.username, isHost: true }));
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
+    try {
+      const gameCode = await createGame({
+        username: values.username,
+        settings: {
+          specialtyId: values.specialtyId,
+          subSpecialtyId: values.subSpecialtyId,
+          difficulty: parseInt(values.difficulty, 10),
+          mode: "diagnostic_mystery"
+        }
+      });
+      if (gameCode) {
+        router.push(`/game/${gameCode}`);
+      } else {
+        throw new Error('La création de la partie a échoué.');
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: 'destructive',
+        title: 'Erreur',
+        description: error instanceof Error ? error.message : 'Une erreur inconnue est survenue.',
+      });
+      setIsSubmitting(false);
     }
-    router.push(`/game/${gameCode}`);
   }
 
   return (
@@ -78,7 +98,7 @@ export function CreateGameForm() {
 
             <FormField
               control={form.control}
-              name="specialty"
+              name="specialtyId"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Spécialité</FormLabel>
@@ -102,15 +122,15 @@ export function CreateGameForm() {
             {selectedSpecialty?.subspecialties && (
               <FormField
                 control={form.control}
-                name="subSpecialty"
+                name="subSpecialtyId"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Sous-spécialité</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Choisir une sous-spécialité" />
-                        </SelectTrigger>
+                          <SelectValue placeholder="Choisir une sous-spécialité (optionnel)" />
+                        </Trigger>
                       </FormControl>
                       <SelectContent>
                         {selectedSpecialty.subspecialties?.map(sub => (
@@ -139,9 +159,9 @@ export function CreateGameForm() {
                       {[1, 2, 3].map(level => (
                         <FormItem key={level} className="flex items-center space-x-2 space-y-0">
                           <FormControl>
-                            <RadioGroupItem value={String(level)} />
+                            <RadioGroupItem value={String(level)} id={`diff-${level}`}/>
                           </FormControl>
-                          <FormLabel className="font-normal">
+                          <FormLabel htmlFor={`diff-${level}`} className="font-normal">
                             Niveau {level}
                           </FormLabel>
                         </FormItem>
@@ -153,8 +173,8 @@ export function CreateGameForm() {
               )}
             />
 
-            <Button type="submit" className="w-full">
-              Créer la partie
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? 'Création...' : 'Créer la partie'}
             </Button>
           </form>
         </Form>
