@@ -69,7 +69,8 @@ export function CreateGameForm() {
         title: 'Erreur',
         description: error instanceof Error ? error.message : 'Une erreur inconnue est survenue.',
       });
-      setIsSubmitting(false);
+    } finally {
+        setIsSubmitting(false);
     }
   }
 

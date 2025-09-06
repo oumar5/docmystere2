@@ -56,7 +56,7 @@ export function Lobby({ game, currentUser }: LobbyProps) {
               id="game-code" 
               className="text-5xl font-extrabold tracking-widest text-primary font-code bg-muted rounded-lg py-4"
             >
-              {game.gameCode}
+              {game.gameCode.toUpperCase()}
             </div>
           </div>
           <div className="flex gap-2">
