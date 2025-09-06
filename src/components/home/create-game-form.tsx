@@ -48,7 +48,7 @@ export function CreateGameForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     try {
-      const gameCode = await createGame({
+      const gameData = await createGame({
         username: values.username,
         settings: {
           specialtyId: values.subSpecialtyId ?? values.specialtyId,
@@ -56,8 +56,9 @@ export function CreateGameForm() {
           mode: "diagnostic_mystery"
         }
       });
-      if (gameCode) {
-        router.push(`/game/${gameCode}`);
+      if (gameData && gameData.gameId && gameData.player) {
+        localStorage.setItem(`user_${gameData.gameId}`, JSON.stringify(gameData.player));
+        router.push(`/game/${gameData.gameId}`);
       } else {
         throw new Error('La création de la partie a échoué.');
       }
