@@ -51,8 +51,7 @@ export function CreateGameForm() {
       const gameCode = await createGame({
         username: values.username,
         settings: {
-          specialtyId: values.specialtyId,
-          subSpecialtyId: values.subSpecialtyId,
+          specialtyId: values.subSpecialtyId ?? values.specialtyId,
           difficulty: parseInt(values.difficulty, 10),
           mode: "diagnostic_mystery"
         }
